@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="PrestamosBancariosBackend.csproj" />
+  <Project Path="PrestamosBancarios.Domain/PrestamosBancarios.Domain.csproj" />
+  <Project Path="PrestamosBancarios.Application/PrestamosBancarios.Application.csproj" />
+  <Project Path="PrestamosBancarios.Infrastructure/PrestamosBancarios.Infrastructure.csproj" />
+  <Project Path="PrestamosBancarios.UnitTests/PrestamosBancarios.UnitTests.csproj" />
+</Solution>

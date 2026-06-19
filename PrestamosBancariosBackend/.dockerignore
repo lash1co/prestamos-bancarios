@@ -1,0 +1,7 @@
+**/bin
+**/obj
+**/.vs
+**/*.user
+PrestamosBancarios.UnitTests
+Dockerfile*
+README.md
