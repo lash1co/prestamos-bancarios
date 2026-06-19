@@ -2,6 +2,12 @@
 
 Aplicación full stack desarrollada con ASP.NET Core 8, Entity Framework Core Code First, SQL Server y React con TypeScript.
 
+La interfaz utiliza SignalR para actualizar automáticamente las solicitudes:
+
+- Los administradores reciben avisos cuando un cliente crea o cancela una solicitud.
+- Los clientes reciben avisos cuando su préstamo es aprobado o rechazado.
+- SignalR únicamente notifica el cambio; el frontend vuelve a consultar la API mediante el hook HTTP existente para mantener SQL Server como fuente de verdad.
+
 ## Estructura
 
 - `PrestamosBancariosBackend`: API y proyectos de arquitectura limpia.
@@ -190,6 +196,8 @@ http://localhost:5173
 ```
 
 Vite redirige automáticamente las solicitudes `/api` hacia `https://localhost:7241`. Si se necesita otra URL, copie `.env.example` como `.env` y cambie `VITE_API_URL`.
+
+También redirige `/hubs` hacia el backend para mantener la conexión SignalR. En Docker, Nginx realiza el mismo proxy y habilita WebSocket.
 
 ## Compilar y probar individualmente
 

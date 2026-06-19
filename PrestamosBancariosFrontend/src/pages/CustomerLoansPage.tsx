@@ -3,6 +3,7 @@ import { getApiErrorMessage } from '../api/getApiErrorMessage'
 import { StatusBadge } from '../components/StatusBadge'
 import { ApiControllers, LoanEndpoints } from '../constants/apiRoutes'
 import { useApiRequest } from '../hooks/useApiRequest'
+import { useLoanNotifications } from '../hooks/useLoanNotifications'
 import { CreateLoanRequest, Loan } from '../models/loanModels'
 
 const money = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 })
@@ -19,6 +20,7 @@ export function CustomerLoansPage() {
     catch (e) { setError(getApiErrorMessage(e)) }
   }, [get])
   useEffect(() => { void load() }, [load])
+  useLoanNotifications({ onLoanStatusChanged: load })
 
   async function submit(event: FormEvent) {
     event.preventDefault(); setError(''); setMessage('')
