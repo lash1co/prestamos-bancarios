@@ -5,9 +5,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using PrestamosBancarios.Application.Services;
+using PrestamosBancarios.Application.Interfaces;
 using PrestamosBancarios.Infrastructure;
 using PrestamosBancarios.Infrastructure.Persistence;
 using PrestamosBancariosBackend.Middleware;
+using PrestamosBancariosBackend.Realtime;
 
 var builder = WebApplication.CreateBuilder(args);
 var jwtKey = builder.Configuration["Jwt:Key"];
@@ -35,6 +37,8 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<LoanService>();
+builder.Services.AddScoped<ILoanNotificationService, SignalRLoanNotificationService>();
+builder.Services.AddSignalR();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
 {
     options.TokenValidationParameters = new TokenValidationParameters
@@ -44,6 +48,17 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
         ValidAudience = builder.Configuration["Jwt:Audience"],
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
         ClockSkew = TimeSpan.FromSeconds(30)
+    };
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            var accessToken = context.Request.Query["access_token"];
+            if (!string.IsNullOrWhiteSpace(accessToken) &&
+                context.HttpContext.Request.Path.StartsWithSegments("/hubs/loans"))
+                context.Token = accessToken;
+            return Task.CompletedTask;
+        }
     };
 });
 builder.Services.AddAuthorization(options =>
@@ -65,6 +80,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapHealthChecks("/health");
 app.MapControllers();
+app.MapHub<LoanHub>("/hubs/loans");
 app.Run();
 
 static async Task ApplyDatabaseMigrationsAsync(WebApplication app)

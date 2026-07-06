@@ -3,6 +3,7 @@ import { getApiErrorMessage } from '../api/getApiErrorMessage'
 import { StatusBadge } from '../components/StatusBadge'
 import { AdminLoanEndpoints, ApiControllers } from '../constants/apiRoutes'
 import { useApiRequest } from '../hooks/useApiRequest'
+import { useLoanNotifications } from '../hooks/useLoanNotifications'
 import { Loan, LoanDecisionRequest, LoanStatus, PagedLoans } from '../models/loanModels'
 
 const money = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 })
@@ -20,6 +21,10 @@ export function AdminLoansPage() {
     } catch (e) { setError(getApiErrorMessage(e)) }
   }, [get, status])
   useEffect(() => { void load() }, [load])
+  useLoanNotifications({
+    onLoanCreated: load,
+    onLoanStatusChanged: load
+  })
 
   async function decide(loan: Loan, decision: 'Approved' | 'Rejected') {
     let reason: string | null = null

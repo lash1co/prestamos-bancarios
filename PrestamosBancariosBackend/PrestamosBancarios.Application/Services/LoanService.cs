@@ -6,7 +6,12 @@ using PrestamosBancarios.Domain.Enums;
 
 namespace PrestamosBancarios.Application.Services;
 
-public sealed class LoanService(ILoanRepository loans, IUserRepository users, IUnitOfWork unitOfWork, ILoanCache cache)
+public sealed class LoanService(
+    ILoanRepository loans,
+    IUserRepository users,
+    IUnitOfWork unitOfWork,
+    ILoanCache cache,
+    ILoanNotificationService notifications)
 {
     public async Task<LoanDto> CreateAsync(Guid customerId, CreateLoanRequest request, CancellationToken ct)
     {
@@ -18,6 +23,7 @@ public sealed class LoanService(ILoanRepository loans, IUserRepository users, IU
         await loans.AddAsync(loan, ct);
         await unitOfWork.SaveChangesAsync(ct);
         cache.RemoveCustomerLoans(customerId);
+        await notifications.NotifyLoanCreatedAsync(loan.Id, ct);
         return Map(loan, $"{customer.FirstName} {customer.LastName}");
     }
 
@@ -39,6 +45,7 @@ public sealed class LoanService(ILoanRepository loans, IUserRepository users, IU
         loan.Cancel(customerId);
         await unitOfWork.SaveChangesAsync(ct);
         cache.RemoveCustomerLoans(customerId);
+        await notifications.NotifyLoanStatusChangedAsync(customerId, id, ct);
     }
 
     public async Task<LoanListResult> ListAdminAsync(LoanStatus? status, CancellationToken ct)
@@ -67,6 +74,7 @@ public sealed class LoanService(ILoanRepository loans, IUserRepository users, IU
         }, ct);
 
         cache.RemoveCustomerLoans(customerId);
+        await notifications.NotifyLoanStatusChangedAsync(customerId, id, ct);
         return result!;
     }
 
